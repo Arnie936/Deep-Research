@@ -1,7 +1,10 @@
-# Environment
+# Environment Variables (WICHTIG: Enthält API Keys!)
 .env
+
+# Virtual Environment
 venv/
 .venv/
+env/
 
 # Python
 __pycache__/
@@ -10,14 +13,28 @@ __pycache__/
 *.so
 .Python
 build/
+develop-eggs/
 dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
 *.egg-info/
+.installed.cfg
+*.egg
 
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
+*.sublime-workspace
+*.sublime-project
 
 # Gradio
 .gradio/
@@ -26,3 +43,12 @@ flagged/
 # OS
 .DS_Store
 Thumbs.db
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/

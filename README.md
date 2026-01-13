@@ -1,171 +1,190 @@
-# Chatbot mit Pydantic AI und Gradio
+# Deep Research Agent
 
-Eine moderne Chatbot-Applikation, die Pydantic AI für die Backend-Logik und Gradio für die Benutzeroberfläche verwendet.
+Ein intelligenter Recherche-Assistent, der zu beliebigen Themen eigenständig tiefgehende Analysen durchführt. Im Gegensatz zu einfachen Suchagenten **liest** dieser Agent die gefundenen Quellen wirklich und fasst sie per LLM zusammen.
 
 ## Features
 
-- 🤖 **Intelligenter Chatbot**: Nutzt OpenAI GPT-Modelle (gpt-5-mini mit Fallback auf gpt-4o-mini)
-- 🛠️ **Tool-Unterstützung**: Demonstriert Function Calling mit einem `get_current_time` Tool
-- ⚡ **Asynchron**: Vollständig asynchrone Implementierung für optimale Performance
-- 🎨 **Moderne UI**: Nutzt Gradio's `ChatInterface` für eine intuitive Chat-Erfahrung
-- 🔒 **Sicher**: API-Keys werden über `.env` Dateien verwaltet
+- **Deep Dive Reading**: Scraped und liest Webseiten vollständig (nicht nur Snippets!)
+- **LLM-Zusammenfassung**: Extrahierte Texte werden intelligent auf ~4000 Zeichen zusammengefasst
+- **Multi-Aspekt-Recherche**: Zerlegt Themen automatisch in 4 Such-Dimensionen
+- **Live-Recherche**: Echtzeit-Suche via DuckDuckGo (kostenlos, kein API Key nötig)
+- **Strukturierte Berichte**: Professionelle Markdown-Berichte mit Quellenangaben
+- **Moderne UI**: Gradio ChatInterface mit Streaming-Support
+
+## Wie es funktioniert
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      Deep Research Workflow                      │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  1. PLANNER PHASE                                                │
+│     User Query → Generiere 4 Such-Aspekte                       │
+│                                                                  │
+│  2. EXECUTION PHASE (pro Aspekt)                                │
+│     ┌──────────────┐    ┌──────────────┐    ┌──────────────┐   │
+│     │   Suche      │ → │  Selektiere  │ → │  Deep Read   │   │
+│     │  DuckDuckGo  │    │  Top 2-3 URLs │    │  + Summarize │   │
+│     └──────────────┘    └──────────────┘    └──────────────┘   │
+│                                                                  │
+│  3. SYNTHESE PHASE                                               │
+│     Aggregiere Zusammenfassungen → Finaler Bericht              │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
 
 ## Voraussetzungen
 
 - Python 3.12.10 oder höher
 - OpenAI API Key ([Hier erhalten](https://platform.openai.com/api-keys))
+- Internetverbindung
 
 ## Installation
 
-1. **Repository klonen oder Dateien herunterladen**
+### 1. Repository klonen
 
-2. **Virtuelle Umgebung erstellen (empfohlen)**:
 ```bash
-python -m venv venv
+git clone https://github.com/DEIN-USERNAME/deep-research-agent.git
+cd deep-research-agent
 ```
 
-3. **Virtuelle Umgebung aktivieren**:
-   - Windows:
-     ```bash
-     venv\Scripts\activate
-     ```
-   - Linux/Mac:
-     ```bash
-     source venv/bin/activate
-     ```
+### 2. Virtuelle Umgebung erstellen & aktivieren
 
-4. **Abhängigkeiten installieren**:
+**Windows:**
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+
+**Linux/Mac:**
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+### 3. Abhängigkeiten installieren
+
 ```bash
 pip install -r requirements.txt
 ```
 
-5. **Umgebungsvariablen konfigurieren**:
-   - Kopiere `.env.example` zu `.env`:
-     ```bash
-     copy .env.example .env  # Windows
-     cp .env.example .env     # Linux/Mac
-     ```
-   - Öffne `.env` und füge deinen OpenAI API Key ein:
-     ```
-     OPENAI_API_KEY=dein_api_key_hier
-     ```
+### 4. API Key konfigurieren
+
+```bash
+# Kopiere die Vorlage
+cp .env.example .env    # Linux/Mac
+copy .env.example .env  # Windows
+
+# Öffne .env und trage deinen OpenAI API Key ein
+```
 
 ## Verwendung
 
-### Anwendung starten
+### Server starten
 
 ```bash
 python app.py
 ```
 
-Die Anwendung startet lokal und ist unter `http://localhost:7860` erreichbar.
+Die Anwendung startet auf `http://localhost:7860`
 
-### Im Browser öffnen
+### Recherche durchführen
 
-Nach dem Start öffnet sich automatisch ein Browser-Fenster. Falls nicht, navigiere zu:
-```
-http://localhost:7860
-```
+1. Öffne `http://localhost:7860` im Browser
+2. Gib ein Thema ein (z.B. "Nvidia Aktie Analyse")
+3. Der Agent:
+   - Zerlegt das Thema in 4 Such-Aspekte
+   - Sucht pro Aspekt via DuckDuckGo
+   - Liest die Top 2-3 URLs pro Aspekt (Deep Reading)
+   - Fasst jeden Artikel per LLM zusammen
+   - Erstellt einen umfassenden Bericht mit Quellen
 
-### Chat verwenden
+### Beispiel-Themen
 
-1. Gib deine Frage oder Nachricht in das Eingabefeld ein
-2. Drücke Enter oder klicke auf "Send"
-3. Der Bot antwortet asynchron und nutzt bei Bedarf Tools (z.B. für die aktuelle Uhrzeit)
-
-### Beispiel-Interaktionen
-
-- **Einfache Frage**: "Hallo! Wie geht es dir?"
-- **Tool-Nutzung**: "Wie spät ist es?" (nutzt das `get_current_time` Tool)
-- **Allgemeine Fragen**: "Was kannst du für mich tun?"
+- "Nvidia Aktie - aktuelle Entwicklung und Prognose"
+- "Künstliche Intelligenz in Deutschland 2025"
+- "Bitcoin Kursentwicklung und Zukunftsaussichten"
+- "Elektroautos Marktentwicklung Europa"
 
 ## Projektstruktur
 
 ```
-chatbot/
-├── requirements.txt      # Python-Abhängigkeiten
-├── .env.example         # Vorlage für Umgebungsvariablen
-├── .env                 # Deine Umgebungsvariablen (nicht in Git)
-├── agent.py             # Pydantic AI Agent Definition
-├── app.py               # Gradio Benutzeroberfläche
-└── README.md            # Diese Datei
+deep-research-agent/
+├── app.py              # Gradio Frontend
+├── agent.py            # Pydantic AI Agent mit Deep Dive Logik
+├── tools.py            # DuckDuckGo Search + LLM Summarization
+├── scraper.py          # Web Scraper mit trafilatura
+├── requirements.txt    # Python Dependencies
+├── .env.example        # Vorlage für Umgebungsvariablen
+├── .gitignore          # Git Ignore Regeln
+├── AGENTS.md           # Dokumentation für KI-Assistenten
+└── README.md           # Diese Datei
 ```
 
-## Technische Details
+## Komponenten
 
-### Architektur
+| Datei | Beschreibung |
+|-------|--------------|
+| `app.py` | Gradio ChatInterface mit Streaming-Support |
+| `agent.py` | Pydantic AI Agent mit `search_web` und `deep_read_url` Tools |
+| `tools.py` | DuckDuckGo-Suche + `summarize_text` für LLM-Zusammenfassung |
+| `scraper.py` | Async Web Scraper mit httpx + trafilatura für Textextraktion |
 
-- **Backend (`agent.py`)**: 
-  - Definiert den Pydantic AI Agenten
-  - Konfiguriert System-Prompt und Tools
-  - Vollständig asynchron implementiert
+## Tech Stack
 
-- **Frontend (`app.py`)**:
-  - Gradio ChatInterface für die UI
-  - Async-Handler für Agent-Kommunikation
-  - Unterstützt Streaming (falls verfügbar)
+| Technologie | Verwendung |
+|-------------|------------|
+| **Python 3.12** | Programmiersprache |
+| **Pydantic AI** | Agent Framework |
+| **Gradio** | Web UI |
+| **OpenAI GPT-4o-mini** | LLM für Analyse & Zusammenfassung |
+| **DuckDuckGo (ddgs)** | Kostenlose Web-Suche |
+| **trafilatura** | Haupttext-Extraktion aus HTML |
+| **httpx** | Async HTTP Client |
 
-### Tools
+## Konfiguration
 
-Der Bot verfügt aktuell über ein Tool:
-- `get_current_time()`: Gibt die aktuelle Uhrzeit zurück
+### Modell wechseln
 
-Weitere Tools können einfach in `agent.py` hinzugefügt werden.
-
-## Fehlerbehebung
-
-### "OPENAI_API_KEY ist nicht gesetzt"
-
-- Stelle sicher, dass eine `.env` Datei im Projektverzeichnis existiert
-- Überprüfe, dass der Key korrekt eingetragen ist (ohne Anführungszeichen)
-- Starte die Anwendung neu
-
-### "Agent konnte nicht erstellt werden"
-
-- Überprüfe deinen OpenAI API Key
-- Stelle sicher, dass du genügend Credits auf deinem OpenAI Account hast
-- Prüfe deine Internetverbindung
-
-### Port bereits belegt
-
-Falls Port 7860 bereits verwendet wird, kannst du in `app.py` den Port ändern:
+In `agent.py`:
 ```python
-interface.launch(server_port=7861)  # Anderen Port verwenden
+model_name: str = "openai:gpt-4o"  # Für bessere Qualität
 ```
 
-## Entwicklung
+### Scraper-Einstellungen
 
-### Weitere Tools hinzufügen
-
-1. Öffne `agent.py`
-2. Definiere ein neues Tool mit dem `@Tool` Decorator:
+In `scraper.py`:
 ```python
-@Tool
-async def mein_tool(param: str) -> str:
-    """Beschreibung des Tools"""
-    # Tool-Logik hier
-    return "Ergebnis"
-```
-3. Füge das Tool zur Agent-Konfiguration hinzu:
-```python
-agent = Agent(
-    model=model_name,
-    system_prompt=system_prompt,
-    tools=[get_current_time, mein_tool],  # Neues Tool hinzufügen
+WebScraper(
+    timeout=15,           # Timeout pro URL
+    max_retries=2,        # Wiederholungsversuche
+    min_text_length=100   # Mindestlänge für gültigen Content
 )
 ```
 
-### System-Prompt anpassen
+### Such-Einstellungen
 
-Ändere den `system_prompt` in der `create_agent()` Funktion in `agent.py`.
+In `tools.py`:
+```python
+DuckDuckGoSearchTool(
+    timeout=20,      # Timeout für Suche
+    max_retries=2,   # Wiederholungsversuche
+)
+```
+
+## Fehlerbehebung
+
+| Problem | Lösung |
+|---------|--------|
+| "OPENAI_API_KEY ist nicht gesetzt" | `.env` Datei prüfen, Key ohne Anführungszeichen |
+| Scraping-Fehler bei bestimmten URLs | Normal bei Paywalls/Bot-Schutz, Agent nutzt andere URLs |
+| DuckDuckGo Timeout | Internetverbindung prüfen, später erneut versuchen |
+| Port 7860 belegt | In `app.py` anderen Port setzen |
 
 ## Lizenz
 
-Dieses Projekt ist für Bildungs- und Entwicklungszwecke erstellt.
+MIT License - Frei verwendbar für private und kommerzielle Zwecke.
 
-## Support
+## Beitragen
 
-Bei Fragen oder Problemen:
-1. Überprüfe die Fehlerbehebung oben
-2. Stelle sicher, dass alle Abhängigkeiten korrekt installiert sind
-3. Überprüfe die OpenAI API Dokumentation
+Pull Requests sind willkommen! Für größere Änderungen bitte erst ein Issue erstellen.
